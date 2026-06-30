@@ -7,10 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Support\Api\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use App\Exceptions\LeaveException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -30,29 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
 
-        $exceptions->render(function (AuthorizationException $e, Request $request) {
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) {
             if ($request->is('api/*')) {
-                return ApiResponse::failed($e->getMessage() ?: 'You are not authorized to perform this action.', [], 403);
-            }
-        });
-
-        $exceptions->render(function (ModelNotFoundException $e, Request $request) {
-            if ($request->is('api/*')) {
-                $model = class_basename($e->getModel());
-
-                return ApiResponse::failed("{$model} not found.", [], 404);
-            }
-        });
-
-        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            if ($request->is('api/*')) {
-                return ApiResponse::failed('The requested endpoint does not exist.', [], 404);
-            }
-        });
-
-        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
-            if ($request->is('api/*')) {
-                return ApiResponse::failed('Method not allowed.', [], 405);
+                return ApiResponse::failed($e->getMessage(), [], 403);
             }
         });
 
@@ -61,5 +40,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 return ApiResponse::failed('Validation Exception', $e->errors(), 422);
             }
         });
+
+        $exceptions->render(function (LeaveException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::failed($e->getMessage(), $e->data);
+            }
+        });
+
 
     })->create();
