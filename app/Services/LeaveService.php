@@ -5,6 +5,8 @@ use Carbon\CarbonPeriod;
 use App\Exceptions\LeaveException;
 use App\Models\Leave;
 use App\Events\LeaveRequestSubmitted;
+use App\Events\LeaveRequestApproved;
+use App\Events\LeaveRequestRejected;
 
 class LeaveService
 {
@@ -56,6 +58,8 @@ class LeaveService
             "approved_at" => now(),
         ]);
 
+        LeaveRequestApproved::dispatch($leave);
+
         return $leave;
     }
 
@@ -67,6 +71,11 @@ class LeaveService
             'status' => "rejected",
             "rejected_at" => now(),
         ]);
+
+        LeaveRequestRejected::dispatch($leave);
+
+        return $leave;
+
     }
 
 }
