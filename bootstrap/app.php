@@ -10,6 +10,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use App\Exceptions\LeaveException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -44,6 +45,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (LeaveException $e, Request $request) {
             if ($request->is('api/*')) {
                 return ApiResponse::failed($e->getMessage(), $e->data);
+            }
+        });
+
+         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::failed($e->getMessage());
             }
         });
 

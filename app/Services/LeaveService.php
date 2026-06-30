@@ -39,4 +39,34 @@ class LeaveService
         return $leave;
     }
 
+    protected function ensureLeaveCanBeManaged($leave)
+    {
+         if ($leave->status != 'pending'){
+            LeaveException::notPending($leave->status);
+        }
+
+    }
+
+    public function manageAction(Leave $leave, $action)
+    {
+        $this->ensureLeaveCanBeManaged($leave);
+
+        $leave->update([
+            'status' => "approved",
+            "approved_at" => now(),
+        ]);
+
+        return $leave;
+    }
+
+    public function reject(Leave $leave)
+    {
+        $this->ensureLeaveCanBeManaged($leave);
+
+        $leave->update([
+            'status' => "rejected",
+            "rejected_at" => now(),
+        ]);
+    }
+
 }
