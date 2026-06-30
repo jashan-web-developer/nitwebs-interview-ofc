@@ -4,6 +4,7 @@ namespace App\Services;
 use Carbon\CarbonPeriod;
 use App\Exceptions\LeaveException;
 use App\Models\Leave;
+use App\Events\LeaveRequestSubmitted;
 
 class LeaveService
 {
@@ -29,10 +30,13 @@ class LeaveService
         }
     }
 
-    public function createLeave(array $data)
+    public function createLeave(array $data): Leave
     {
         $this->ensureDatesNotOverlappingWithExistingLeaves($data['start_date'], $data['end_date']);
-        return auth()->user()->leaves()->create($data);
+        $leave = auth()->user()->leaves()->create($data);
+        LeaveRequestSubmitted::dispatch($leave);
+        
+        return $leave;
     }
 
 }
